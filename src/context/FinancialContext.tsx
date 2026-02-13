@@ -31,71 +31,78 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
   const [analysis, setAnalysis] = useState<AnalysisState | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const performAnalysis = async (currentProfile: FinancialProfile) => {
-      setIsLoading(true);
-      try {
-        const metrics = calculateAllMetrics(currentProfile.currentMonthData);
-        const recommendations = getSmartRecommendations(metrics.stressScore);
-        const stressForecast = forecastStress(currentProfile.previousMonthData, currentProfile.currentMonthData);
+  const performAnalysis = useCallback(async (currentProfile: FinancialProfile) => {
+    setIsLoading(true);
+    try {
+      const metrics = calculateAllMetrics(currentProfile.currentMonthData);
+      const recommendations = getSmartRecommendations(metrics.stressScore);
+      const stressForecast = forecastStress(currentProfile.previousMonthData, currentProfile.currentMonthData);
 
-        const [performanceComparison, subscriptionAnomalies, riskExplanation] = await Promise.all([
-          compareFinancialPerformance({
-            previousMonthData: currentProfile.previousMonthData,
-            currentMonthData: currentProfile.currentMonthData,
-          }),
-          subscriptionAnomalyDetector({
-            currentDate: new Date().toISOString(),
-            currentMonthFinancialData: {
-              monthlyIncome: currentProfile.currentMonthData.income,
-              monthlyRent: currentProfile.currentMonthData.rent,
-              monthlyFood: currentProfile.currentMonthData.food,
-              monthlyTransport: currentProfile.currentMonthData.transport,
-              monthlyEntertainment: currentProfile.currentMonthData.entertainment,
-              monthlyEmi: currentProfile.currentMonthData.emi,
-              monthlyCreditCardUsage: currentProfile.currentMonthData.creditCardUsage,
-              monthlySavings: currentProfile.currentMonthData.savings,
-              financialStressScore: metrics.stressScore,
-            },
-            subscriptions: currentProfile.subscriptions,
-            futureFinancialStressForecast: stressForecast,
-          }),
-          explainFinancialRisk({
-            financialStressScore: metrics.stressScore,
-            debtToIncomeRatio: metrics.dti,
-            expenseRatio: metrics.expenseRatio,
-            savingsRate: metrics.savingsRate,
+      const [performanceComparison, subscriptionAnomalies, riskExplanation] = await Promise.all([
+        compareFinancialPerformance({
+          previousMonthData: currentProfile.previousMonthData,
+          currentMonthData: currentProfile.currentMonthData,
+        }),
+        subscriptionAnomalyDetector({
+          currentDate: new Date().toISOString(),
+          currentMonthFinancialData: {
             monthlyIncome: currentProfile.currentMonthData.income,
-            totalMonthlyExpenses: metrics.totalExpenses,
-            totalMonthlyDebtPayments: metrics.totalDebt,
-          }),
-        ]);
+            monthlyRent: currentProfile.currentMonthData.rent,
+            monthlyFood: currentProfile.currentMonthData.food,
+            monthlyTransport: currentProfile.currentMonthData.transport,
+            monthlyEntertainment: currentProfile.currentMonthData.entertainment,
+            monthlyEmi: currentProfile.currentMonthData.emi,
+            monthlyCreditCardUsage: currentProfile.currentMonthData.creditCardUsage,
+            monthlySavings: currentProfile.currentMonthData.savings,
+            financialStressScore: metrics.stressScore,
+          },
+          subscriptions: currentProfile.subscriptions,
+          futureFinancialStressForecast: stressForecast,
+        }),
+        explainFinancialRisk({
+          financialStressScore: metrics.stressScore,
+          debtToIncomeRatio: metrics.dti,
+          expenseRatio: metrics.expenseRatio,
+          savingsRate: metrics.savingsRate,
+          monthlyIncome: currentProfile.currentMonthData.income,
+          totalMonthlyExpenses: metrics.totalExpenses,
+          totalMonthlyDebtPayments: metrics.totalDebt,
+        }),
+      ]);
 
-        setAnalysis({
-          metrics,
-          recommendations,
-          stressForecast,
-          performanceComparison,
-          subscriptionAnomalies,
-          riskExplanation,
-        });
-      } catch (error) {
-        console.error("Failed to perform financial analysis:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
+      setAnalysis({
+        metrics,
+        recommendations,
+        stressForecast,
+        performanceComparison,
+        subscriptionAnomalies,
+        riskExplanation,
+      });
+    } catch (error) {
+      console.error("Failed to perform financial analysis:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
+  // Perform initial analysis on mount
+  useEffect(() => {
     performAnalysis(profile);
-  }, [profile]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleFormSubmit = useCallback((data: FinancialMonthData) => {
-    setProfile((prevProfile) => ({
-      ...prevProfile,
-      previousMonthData: prevProfile.currentMonthData,
-      currentMonthData: data,
-    }));
-  }, []);
+    setProfile((prevProfile) => {
+      const newProfile = {
+        ...prevProfile,
+        previousMonthData: prevProfile.currentMonthData,
+        currentMonthData: data,
+      };
+      // Trigger the analysis explicitly with the new data
+      performAnalysis(newProfile);
+      return newProfile;
+    });
+  }, [performAnalysis]);
 
   const value = {
     profile,
