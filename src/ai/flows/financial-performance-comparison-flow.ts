@@ -8,7 +8,7 @@
  * - FinancialPerformanceComparisonOutput - The return type for the compareFinancialPerformance function.
  */
 
-import { ai } from '@/ai/genkit';
+import { performanceComparisonAi as ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
 const FinancialDataSchema = z.object({

@@ -7,7 +7,7 @@
  * - SubscriptionAnomalyDetectorOutput - The return type for the subscriptionAnomalyDetector function.
  */
 
-import {ai} from '@/ai/genkit';
+import {subscriptionAnomalyAi as ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SubscriptionInputSchema = z.object({

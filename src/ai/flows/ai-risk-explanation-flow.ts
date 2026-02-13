@@ -7,7 +7,7 @@
  * - AiRiskExplanationOutput - The return type for the explainFinancialRisk function.
  */
 
-import {ai} from '@/ai/genkit';
+import {riskExplanationAi as ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const AiRiskExplanationInputSchema = z.object({
