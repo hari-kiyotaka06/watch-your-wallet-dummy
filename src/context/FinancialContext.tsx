@@ -39,7 +39,7 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
       const recommendations = getSmartRecommendations(metrics.stressScore);
       const stressForecast = forecastStress(currentProfile.previousMonthData, currentProfile.currentMonthData);
 
-      const [performanceComparison, subscriptionAnomalies, riskExplanation] = await Promise.all([
+      const results = await Promise.allSettled([
         compareFinancialPerformance({
           previousMonthData: currentProfile.previousMonthData,
           currentMonthData: currentProfile.currentMonthData,
@@ -70,6 +70,16 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
           totalMonthlyDebtPayments: metrics.totalDebt,
         }),
       ]);
+
+      const performanceComparison = results[0].status === 'fulfilled' ? results[0].value as FinancialPerformanceComparisonOutput : null;
+      const subscriptionAnomalies = results[1].status === 'fulfilled' ? results[1].value as SubscriptionAnomalyDetectorOutput : null;
+      const riskExplanation = results[2].status === 'fulfilled' ? results[2].value as AiRiskExplanationOutput : null;
+      
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') {
+          console.error(`AI analysis service ${index} failed:`, result.reason);
+        }
+      });
 
       setAnalysis({
         metrics,
