@@ -21,7 +21,7 @@ interface FinancialContextType {
   profile: FinancialProfile;
   analysis: AnalysisState | null;
   isLoading: boolean;
-  handleFormSubmit: (data: FinancialMonthData) => void;
+  handleFormSubmit: (data: FinancialMonthData) => Promise<void>;
 }
 
 const FinancialContext = createContext<FinancialContextType | undefined>(undefined);
@@ -33,7 +33,6 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
 
   const runAnalysis = useCallback(async (currentProfile: FinancialProfile) => {
     if (!currentProfile) return;
-    setIsLoading(true);
     try {
       const metrics = calculateAllMetrics(currentProfile.currentMonthData);
       const recommendations = getSmartRecommendations(metrics.stressScore);
@@ -71,9 +70,9 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
         }),
       ]);
 
-      const performanceComparison = results[0].status === 'fulfilled' ? results[0].value as FinancialPerformanceComparisonOutput : null;
-      const subscriptionAnomalies = results[1].status === 'fulfilled' ? results[1].value as SubscriptionAnomalyDetectorOutput : null;
-      const riskExplanation = results[2].status === 'fulfilled' ? results[2].value as AiRiskExplanationOutput : null;
+      const performanceComparison = results[0].status === 'fulfilled' ? results[0].value : null;
+      const subscriptionAnomalies = results[1].status === 'fulfilled' ? results[1].value : null;
+      const riskExplanation = results[2].status === 'fulfilled' ? results[2].value : null;
       
       results.forEach((result, index) => {
         if (result.status === 'rejected') {
@@ -91,29 +90,33 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
       });
     } catch (error) {
       console.error("Failed to perform financial analysis:", error);
-    } finally {
-      setIsLoading(false);
     }
   }, []);
 
   // Run analysis only on initial mount
   useEffect(() => {
-    runAnalysis(profile);
+    const doInitialAnalysis = async () => {
+        setIsLoading(true);
+        await runAnalysis(profile);
+        setIsLoading(false);
+    }
+    doInitialAnalysis();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const handleFormSubmit = useCallback((data: FinancialMonthData) => {
-    setProfile(prevProfile => {
-      const newProfile = {
-        ...prevProfile,
-        previousMonthData: prevProfile.currentMonthData,
-        currentMonthData: data,
-      };
-      // Run analysis on the newly created profile data
-      runAnalysis(newProfile);
-      return newProfile;
-    });
   }, [runAnalysis]);
+
+  const handleFormSubmit = useCallback(async (data: FinancialMonthData) => {
+    const newProfile = {
+      ...profile,
+      previousMonthData: profile.currentMonthData,
+      currentMonthData: data,
+    };
+    
+    setIsLoading(true);
+    setProfile(newProfile);
+    await runAnalysis(newProfile);
+    setIsLoading(false);
+    
+  }, [profile, runAnalysis]);
 
   const value = {
     profile,
