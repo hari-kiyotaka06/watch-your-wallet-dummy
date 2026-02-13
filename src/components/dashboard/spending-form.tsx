@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -32,6 +33,10 @@ export default function SpendingForm({ initialValues, onSubmit, isLoading }: Spe
     resolver: zodResolver(formSchema),
     defaultValues: initialValues,
   });
+
+  useEffect(() => {
+    form.reset(initialValues);
+  }, [initialValues, form]);
 
   return (
     <Card>

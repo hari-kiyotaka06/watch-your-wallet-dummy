@@ -32,6 +32,7 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const performAnalysis = useCallback(async (currentProfile: FinancialProfile) => {
+    if (!currentProfile) return;
     setIsLoading(true);
     try {
       const metrics = calculateAllMetrics(currentProfile.currentMonthData);
@@ -85,24 +86,17 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Perform initial analysis on mount
   useEffect(() => {
     performAnalysis(profile);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [profile, performAnalysis]);
 
-  const handleFormSubmit = useCallback((data: FinancialMonthData) => {
-    setProfile((prevProfile) => {
-      const newProfile = {
-        ...prevProfile,
-        previousMonthData: prevProfile.currentMonthData,
-        currentMonthData: data,
-      };
-      // Trigger the analysis explicitly with the new data
-      performAnalysis(newProfile);
-      return newProfile;
-    });
-  }, [performAnalysis]);
+  const handleFormSubmit = (data: FinancialMonthData) => {
+    setProfile((prevProfile) => ({
+      ...prevProfile,
+      previousMonthData: prevProfile.currentMonthData,
+      currentMonthData: data,
+    }));
+  };
 
   const value = {
     profile,
