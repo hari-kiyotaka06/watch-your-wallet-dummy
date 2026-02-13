@@ -102,18 +102,18 @@ export function FinancialProvider({ children }: { children: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleFormSubmit = async (data: FinancialMonthData) => {
-    // Create new profile object
-    const newProfile = {
-        ...profile,
-        previousMonthData: profile.currentMonthData,
+  const handleFormSubmit = useCallback((data: FinancialMonthData) => {
+    setProfile(prevProfile => {
+      const newProfile = {
+        ...prevProfile,
+        previousMonthData: prevProfile.currentMonthData,
         currentMonthData: data,
-    };
-    // Update the state
-    setProfile(newProfile);
-    // Explicitly run analysis on the new profile
-    await runAnalysis(newProfile);
-  };
+      };
+      // Run analysis on the newly created profile data
+      runAnalysis(newProfile);
+      return newProfile;
+    });
+  }, [runAnalysis]);
 
   const value = {
     profile,
