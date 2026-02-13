@@ -49,31 +49,33 @@ export default function StressScoreMeter({ score, recommendations, isLoading }: 
         <CardDescription>{riskLevel} Risk</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-2">
-        <ChartContainer
-          config={{}}
-          className="mx-auto aspect-square h-full max-h-[200px]"
-        >
-          <RadialBarChart
-            data={chartData}
-            startAngle={-225}
-            endAngle={45}
-            innerRadius="80%"
-            outerRadius="100%"
-            barSize={20}
-          >
-            <RadialBar
-              background={{ fill: 'hsl(var(--muted))' }}
-              dataKey="value"
-              cornerRadius={10}
-              className={styles.fillColor}
-            />
-          </RadialBarChart>
-        </ChartContainer>
-        <div className="flex flex-col items-center text-center mt-[-4rem]">
-          <span className="text-5xl font-bold font-headline" style={{ color: styles.rawColor }}>
-            {score?.toFixed(0) ?? 'N/A'}
-          </span>
-          <p className="text-sm text-muted-foreground">out of 100</p>
+        <div className="relative h-[200px] w-[200px]">
+            <ChartContainer
+                config={{}}
+                className="absolute inset-0 h-full w-full"
+            >
+                <RadialBarChart
+                    data={chartData}
+                    startAngle={-225}
+                    endAngle={45}
+                    innerRadius="80%"
+                    outerRadius="100%"
+                    barSize={20}
+                >
+                    <RadialBar
+                        background={{ fill: 'hsl(var(--muted))' }}
+                        dataKey="value"
+                        cornerRadius={10}
+                        className={styles.fillColor}
+                    />
+                </RadialBarChart>
+            </ChartContainer>
+            <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-5xl font-bold font-headline" style={{ color: styles.rawColor }}>
+                    {score?.toFixed(0) ?? 'N/A'}
+                </span>
+                <p className="text-sm text-muted-foreground">out of 100</p>
+            </div>
         </div>
         {recommendations && (
           <div className="mt-4 text-center bg-muted/50 p-4 rounded-lg w-full">
