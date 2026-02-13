@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from '@/components/ui/skeleton';
 import { FinancialMonthData } from '@/lib/types';
+import { cn } from '@/lib/utils';
 
 const currencyFormatter = new Intl.NumberFormat('en-US', {
   style: 'currency',
