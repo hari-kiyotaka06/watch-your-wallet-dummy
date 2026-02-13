@@ -46,7 +46,14 @@ export default function Home() {
       subscriptionAnomalyDetector({
         currentDate: new Date().toISOString(),
         currentMonthFinancialData: {
-          ...currentProfile.currentMonthData,
+          monthlyIncome: currentProfile.currentMonthData.income,
+          monthlyRent: currentProfile.currentMonthData.rent,
+          monthlyFood: currentProfile.currentMonthData.food,
+          monthlyTransport: currentProfile.currentMonthData.transport,
+          monthlyEntertainment: currentProfile.currentMonthData.entertainment,
+          monthlyEmi: currentProfile.currentMonthData.emi,
+          monthlyCreditCardUsage: currentProfile.currentMonthData.creditCardUsage,
+          monthlySavings: currentProfile.currentMonthData.savings,
           financialStressScore: metrics.stressScore,
         },
         subscriptions: currentProfile.subscriptions,
